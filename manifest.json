@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "samsuh.deepseek-peak",
+  "name": "DeepSeek Peak",
+  "version": "1.0.0",
+  "author": "sam-adam",
+  "license": "MIT",
+  "description": "Shows whether the current time is inside DeepSeek API peak pricing hours (red button) or discounted off-peak hours (green button).",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "DeepSeek Peak",
+    "description": "Red during DeepSeek API peak hours (01:00-04:00 & 06:00-10:00 UTC Mon-Fri), green during 50%-off off-peak hours.",
+    "category": "Utility",
+    "allowMultiple": false,
+    "defaultSection": "centerEnd",
+    "defaults": {
+      "displayMode": "Status",
+      "peakColor": "#d93f3f",
+      "offPeakColor": "#2da44e",
+      "holidayDates": ""
+    },
+    "schema": [
+      {
+        "key": "displayMode",
+        "type": "enum",
+        "label": "Button style",
+        "options": [
+          "Status",
+          "Brand",
+          "Dot"
+        ],
+        "defaultValue": "Status",
+        "description": "Status shows PEAK/OFF-PEAK, Brand shows DS, and Dot shows a colored dot."
+      },
+      {
+        "key": "peakColor",
+        "type": "string",
+        "label": "Peak color (hex)",
+        "defaultValue": "#d93f3f",
+        "description": "Button color during DeepSeek API peak hours."
+      },
+      {
+        "key": "offPeakColor",
+        "type": "string",
+        "label": "Off-peak color (hex)",
+        "defaultValue": "#2da44e",
+        "description": "Button color during DeepSeek API off-peak hours."
+      },
+      {
+        "key": "holidayDates",
+        "type": "string",
+        "label": "Holiday dates (YYYY-MM-DD, comma-separated)",
+        "defaultValue": "",
+        "description": "Optional UTC dates treated as off-peak all day (e.g. Chinese public holidays)."
+      }
+    ]
+  }
+}
