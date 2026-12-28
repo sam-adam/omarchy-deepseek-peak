@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
@@ -23,8 +24,10 @@ BarWidget {
   readonly property string offPeakColorHex: Model.sanitizeHexColor(setting("offPeakColor", "#2da44e"), "#2da44e")
   readonly property string holidayDatesRaw: String(setting("holidayDates", "") || "")
   readonly property var holidaySet: Model.parseHolidaySet(holidayDatesRaw)
+  readonly property bool notificationsEnabled: setting("notifications", true) !== false
 
   property real nowMs: clock.nowMs
+  property var lastKnownIsPeak: null
   readonly property var status: Model.getStatus(nowMs, holidaySet)
   readonly property bool isPeak: status.isPeak === true
 
@@ -44,10 +47,69 @@ BarWidget {
     holidayDatesRaw.length > 0 ? "" : "Excludes Chinese public holidays unless configured"
   )
 
+  function isPrimaryNotificationHost() {
+    var items = root.bar && typeof root.bar.moduleWidgets === "function"
+      ? root.bar.moduleWidgets(root.moduleName) : [root]
+    return items.length === 0 || items[0] === root
+  }
+
+  function notificationPayload(currentStatus) {
+    var dur = currentStatus.msUntilNext >= 0 ? Model.formatDuration(currentStatus.msUntilNext) : "—"
+    if (currentStatus.isPeak) {
+      return Model.buildNotification(
+        currentStatus,
+        strings.t("notify.summaryPeak"),
+        strings.t("notify.bodyPeak").arg(dur).arg(currentStatus.utcTimeText).arg(currentStatus.localTimeText)
+      )
+    }
+    var bodyKey = currentStatus.reason === "weekend"
+      ? "notify.bodyWeekend"
+      : (currentStatus.reason === "holiday" ? "notify.bodyHoliday" : "notify.bodyOff")
+    var body = bodyKey === "notify.bodyOff"
+      ? strings.t(bodyKey).arg(dur).arg(currentStatus.utcTimeText).arg(currentStatus.localTimeText)
+      : strings.t(bodyKey).arg(dur)
+    return Model.buildNotification(currentStatus, strings.t("notify.summaryOff"), body)
+  }
+
+  function sendNotification(summary, body) {
+    if (notifyProc.running) return
+    notifyProc.command = [
+      "notify-send",
+      "-a", "DeepSeek Peak",
+      "-u", "normal",
+      "-t", "6000",
+      "-h", "string:x-canonical-private-synchronous:samsuh-deepseek-peak",
+      "--",
+      Model.neutralizeMarkup(summary),
+      Model.neutralizeMarkup(body)
+    ]
+    notifyProc.running = true
+  }
+
+  function notifyCurrentStatus() {
+    if (!isPrimaryNotificationHost()) return
+    var payload = notificationPayload(root.status)
+    sendNotification(payload.summary, payload.body)
+  }
+
+  function checkTransition() {
+    var currentIsPeak = root.isPeak
+    if (root.lastKnownIsPeak === null) {
+      root.lastKnownIsPeak = currentIsPeak
+      return
+    }
+    var shouldNotify = Model.shouldNotifyTransition(root.lastKnownIsPeak, currentIsPeak, root.notificationsEnabled)
+    root.lastKnownIsPeak = currentIsPeak
+    if (shouldNotify) notifyCurrentStatus()
+  }
+
   function refresh() {
     clock.refresh()
     nowMs = clock.nowMs
+    checkTransition()
   }
+
+  Component.onCompleted: root.lastKnownIsPeak = root.isPeak
 
   // ---- Popup contract for Bar.findPanelWidget / shell.summon routing.
   readonly property bool opened: panelLoader.item ? panelLoader.item.opened === true : false
@@ -102,7 +164,15 @@ BarWidget {
   WallClock {
     id: clock
     step: 60000
-    onNowMsChanged: root.nowMs = nowMs
+    onNowMsChanged: {
+      root.nowMs = nowMs
+      root.checkTransition()
+    }
+  }
+
+  Process {
+    id: notifyProc
+    running: false
   }
 
   Loader {
@@ -120,6 +190,7 @@ BarWidget {
     target: "samsuh.deepseek-peak"
 
     function refresh(): void { root.broadcast("refresh") }
+    function testNotification(): void { root.notifyCurrentStatus() }
     function open(): void { root.open() }
     function close(): void { root.close() }
     function show(): void { root.open() }

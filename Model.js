@@ -227,6 +227,22 @@ function msUntilNextTick(nowMs, step) {
   return delay > 0 ? delay : s
 }
 
+// Return true only when peak state actually flips after initial observation.
+function shouldNotifyTransition(previousIsPeak, currentIsPeak, enabled) {
+  if (enabled !== true) return false
+  if (typeof previousIsPeak !== "boolean" || typeof currentIsPeak !== "boolean") return false
+  return previousIsPeak !== currentIsPeak
+}
+
+// Build markup-neutralized arguments for desktop notifications.
+function buildNotification(status, summaryText, bodyText) {
+  return {
+    summary: neutralizeMarkup(summaryText),
+    body: neutralizeMarkup(bodyText),
+    isPeak: !!(status && status.isPeak)
+  }
+}
+
 function buildTooltip(status, refMs, holidayNote) {
   var header = status.isPeak
     ? "DeepSeek API · Peak (standard rate)"

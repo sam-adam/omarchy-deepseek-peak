@@ -135,6 +135,27 @@ assert.equal(Model.formatDuration(135 * 60000), "2h 15m")
 assert.equal(Model.formatDuration(2 * 3600000), "2h")
 assert.equal(Model.formatDuration((24 + 5) * 3600000), "1d 5h")
 
+// Transition notification gating.
+assert.equal(Model.shouldNotifyTransition(null, true, true), false)
+assert.equal(Model.shouldNotifyTransition(null, false, true), false)
+assert.equal(Model.shouldNotifyTransition(true, true, true), false)
+assert.equal(Model.shouldNotifyTransition(false, false, true), false)
+assert.equal(Model.shouldNotifyTransition(false, true, true), true)
+assert.equal(Model.shouldNotifyTransition(true, false, true), true)
+assert.equal(Model.shouldNotifyTransition(false, true, false), false)
+assert.equal(Model.shouldNotifyTransition(true, false, false), false)
+
+// Notification payload markup neutralization.
+{
+  const s = Model.getStatus(utc(2026, 12, 28, 6, 0))
+  const n = Model.buildNotification(s, "Peak <script>", '<img src="x"> & ok')
+  assert.equal(n.isPeak, true)
+  assert.ok(!n.summary.includes("<script>"))
+  assert.ok(n.summary.includes("&lt;script&gt;"))
+  assert.ok(!n.body.includes("<img"))
+  assert.ok(n.body.includes("&amp;"))
+}
+
 // msUntilNextTick stays within (0, step].
 for (const ms of [0, 1, 59999, 60000, 1234567890]) {
   const d = Model.msUntilNextTick(ms, 60000)

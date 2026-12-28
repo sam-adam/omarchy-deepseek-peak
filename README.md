@@ -22,14 +22,15 @@ The popup panel converts both weekday peak windows to your local timezone automa
 - Hover tooltip with UTC/local time, next transition countdown, and both peak windows
 - Left-click popup (`KeyboardPanel`) with status badge, countdown, 24-hour UTC timeline, and local-time window list (`Esc` to close, `r` to refresh)
 - Right-click to refresh immediately
-- IPC target: `omarchy-shell samsuh.deepseek-peak <open|close|toggle|refresh>`
-- Zero network requests, zero subprocesses, zero external dependencies
+- Desktop push notifications (via `notify-send`) on `PEAK` ↔ `OFF-PEAK` transitions (enabled by default, no startup spam, deduplicated across multiple monitors)
+- IPC target: `omarchy-shell samsuh.deepseek-peak <open|close|toggle|refresh|testNotification>`
+- Zero network requests, zero shell command interpolation, no required external dependencies
 - Omarchy 4.5+ compatible (`PluginBarApi`, `Text.PlainText`, `Style.duration()`, `Commons.Translations`)
 
 ## Requirements / Dependencies
 
 - Omarchy `4.5+` (with `omarchy-shell`)
-- No external packages or network access required
+- Optional: `libnotify` (`notify-send`) for desktop transition notifications (no-op if not installed)
 - Optional (development only): Node.js to run `tests/model-test.mjs`
 
 ## Installation
@@ -56,7 +57,8 @@ Configure options in `~/.config/omarchy/shell.json` under the `samsuh.deepseek-p
   "displayMode": "Status",
   "peakColor": "#d93f3f",
   "offPeakColor": "#2da44e",
-  "holidayDates": ""
+  "holidayDates": "",
+  "notifications": true
 }
 ```
 
@@ -66,6 +68,7 @@ Configure options in `~/.config/omarchy/shell.json` under the `samsuh.deepseek-p
 | `peakColor` | hex color | `"#d93f3f"` | Button color during peak hours |
 | `offPeakColor` | hex color | `"#2da44e"` | Button color during off-peak hours |
 | `holidayDates` | string | `""` | Comma-separated `YYYY-MM-DD` UTC dates treated as off-peak all day (e.g. Chinese public holidays) |
+| `notifications` | boolean | `true` | Send a desktop notification (via `notify-send`) when switching between `PEAK` and `OFF-PEAK` |
 
 ## Validation & Tests
 
@@ -82,7 +85,7 @@ omarchy plugin remove samsuh.deepseek-peak
 
 ## Privacy & Security
 
-This plugin runs strictly locally inside `omarchy-shell` using the system clock. It makes no network calls, executes no shell commands, reads or writes no user files, and neutralizes markup before sending text to shared bar tooltips.
+This plugin runs strictly locally inside `omarchy-shell` using the system clock. It makes no network calls, reads or writes no user files, and invokes `notify-send` directly via an argv array (never through a shell) with markup-neutralized text only when transitions occur.
 
 ## License
 

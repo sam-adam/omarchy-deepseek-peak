@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "samsuh.deepseek-peak",
   "name": "DeepSeek Peak",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "sam-adam",
   "license": "MIT",
   "description": "Shows whether the current time is inside DeepSeek API peak pricing hours (red button) or discounted off-peak hours (green button).",
@@ -22,9 +22,17 @@
       "displayMode": "Status",
       "peakColor": "#d93f3f",
       "offPeakColor": "#2da44e",
-      "holidayDates": ""
+      "holidayDates": "",
+      "notifications": true
     },
     "schema": [
+      {
+        "key": "notifications",
+        "type": "boolean",
+        "label": "Desktop notifications",
+        "defaultValue": true,
+        "description": "Send a desktop notification (via notify-send) when switching between PEAK and OFF-PEAK hours."
+      },
       {
         "key": "displayMode",
         "type": "enum",

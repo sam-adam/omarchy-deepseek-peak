@@ -22,5 +22,11 @@
   "panel.activeTag": "ACTIVE",
   "panel.localColumn": "Local %1",
   "panel.footnote": "Weekends (Sat–Sun UTC) and Chinese public holidays are off-peak in full. Add holiday YYYY-MM-DD dates in widget settings to override.",
-  "panel.hintRefresh": "Right-click button to refresh"
+  "panel.hintRefresh": "Right-click button to refresh",
+  "notify.summaryPeak": "DeepSeek API: PEAK hours started",
+  "notify.summaryOff": "DeepSeek API: OFF-PEAK hours started",
+  "notify.bodyPeak": "Standard rate active · Off-peak starts in %1 (UTC %2 · Local %3)",
+  "notify.bodyOff": "50% discount active · Peak starts in %1 (UTC %2 · Local %3)",
+  "notify.bodyWeekend": "Weekend — 50% discount all day · Peak starts in %1",
+  "notify.bodyHoliday": "Configured holiday — 50% discount all day · Peak starts in %1"
 }
